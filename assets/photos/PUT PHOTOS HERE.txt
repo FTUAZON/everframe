@@ -1,0 +1,9 @@
+Put your photos and videos in this folder.
+
+They play in name order, so start each name with a number:
+  1 Christmas at Lola's.jpg
+  2 Beach day.mp4
+  3 Graduation.png
+
+The words after the number appear as the caption.
+Use JPG, PNG, WEBP, GIF, MP4 or WEBM. Save HEIC photos as JPG first.

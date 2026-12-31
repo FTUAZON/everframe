@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#08090c">
+  <meta name="robots" content="noindex">
+  <title>EVERFRAME</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <script defer src="assets/photos.js"></script>
+  <script defer src="assets/js/dom.js"></script>
+  <script defer src="assets/js/list.js"></script>
+  <script defer src="assets/js/themes.js"></script>
+  <script defer src="assets/js/effects.js"></script>
+  <script defer src="assets/js/settings.js"></script>
+  <script defer src="assets/js/clock.js"></script>
+  <script defer src="assets/js/slideshow.js"></script>
+  <script defer src="assets/js/panels.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</head>
+<body class="display">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="play" viewBox="0 0 24 24"><path class="f" d="M8 5.5v13l10.5-6.500z"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12" stroke-width="3"/></symbol>
+  <symbol id="next" viewBox="0 0 24 24"><path class="f" d="M6 6.500v11l8.500-5.500z"/><path d="M18 6.500v11"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path class="f" d="M18 6.500v11L9.500 12z"/><path d="M6 6.500v11"/></symbol>
+  <symbol id="restart" viewBox="0 0 24 24"><path d="M4.500 12a7.500 7.500 0 1 0 2.400-5.500"/><path d="M4.500 4v4h4"/></symbol>
+  <symbol id="shuffle" viewBox="0 0 24 24"><path d="M3.500 7h3.200c1.500 0 2.600.8 3.500 2.200l3.600 5.600c.9 1.400 2 2.200 3.500 2.200h3M3.500 17h3.200c1.500 0 2.600-.8 3.500-2.200M13.800 9.200C14.700 7.800 15.800 7 17.300 7h3M18 4.500 20.500 7 18 9.500M18 14.500l2.500 2.500-2.500 2.500"/></symbol>
+  <symbol id="sound" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11"/></symbol>
+  <symbol id="muted" viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5"/></symbol>
+  <symbol id="full" viewBox="0 0 24 24"><path d="M4.500 9V4.500H9M15 4.500h4.500V9M19.500 15v4.500H15M9 19.500H4.500V15"/></symbol>
+  <symbol id="unfull" viewBox="0 0 24 24"><path d="M9 4.500V9H4.500M19.500 9H15V4.500M15 19.500V15h4.500M4.500 15H9v4.500"/></symbol>
+  <symbol id="queue" viewBox="0 0 24 24"><path d="M4 6.500h11M4 12h11M4 17.500h6"/><path class="f" d="M15.500 14.500v6l5-3z"/></symbol>
+  <symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="gallery" viewBox="0 0 24 24"><rect x="3.500" y="4.500" width="17" height="15" rx="2.500"/><circle cx="8.800" cy="9.800" r="1.600"/><path d="m4 17 5-4 3.500 2.800L16 12l4.500 4"/></symbol>
+  <symbol id="video" viewBox="0 0 24 24"><rect x="3" y="6.500" width="12.500" height="11" rx="2.500"/><path d="m15.500 11 5.500-3v8l-5.500-3"/></symbol>
+  </svg>
+
+  <!-- Layers, back to front: media, shade, effects, clock, interface -->
+  <main id="stage" aria-label="Family slideshow"></main>
+  <div id="vignette" class="layer"></div>
+  <canvas id="sky" class="layer" aria-hidden="true"></canvas>
+  <canvas id="ground" class="layer" aria-hidden="true"></canvas>
+
+  <div id="clock" class="layer">
+    <div class="clock-day"></div>
+    <div class="clock-date"></div>
+    <time class="clock-time"></time>
+  </div>
+  <div id="info" class="layer"></div>
+  <div id="night" class="layer"></div>
+
+  <div id="notices" class="layer" role="status" aria-live="polite"></div>
+  <div id="loading" class="layer" hidden><span></span></div>
+
+  <section id="empty" hidden></section>
+
+  <nav id="controls" aria-label="Playback">
+    <div class="controls-group">
+      <button type="button" data-do="back" aria-label="Previous"><svg class="icon"><use href="#back"/></svg></button>
+      <button type="button" data-do="toggle" class="primary" aria-label="Pause"><svg class="icon"><use href="#pause"/></svg></button>
+      <button type="button" data-do="next" aria-label="Next"><svg class="icon"><use href="#next"/></svg></button>
+      <button type="button" data-do="restart" aria-label="Start from the beginning"><svg class="icon"><use href="#restart"/></svg></button>
+      <button type="button" data-do="shuffle" aria-label="Shuffle" aria-pressed="false"><svg class="icon"><use href="#shuffle"/></svg></button>
+    </div>
+    <div class="controls-group">
+      <button type="button" data-do="mute" aria-label="Mute" aria-pressed="false"><svg class="icon"><use href="#sound"/></svg></button>
+      <input id="volume" type="range" min="0" max="100" step="5" aria-label="Volume">
+    </div>
+    <div class="controls-group">
+      <button type="button" data-do="queue" aria-label="Photos and videos"><svg class="icon"><use href="#queue"/></svg></button>
+      <button type="button" data-do="settings" aria-label="Settings"><svg class="icon"><use href="#settings"/></svg></button>
+      <button type="button" data-do="fullscreen" aria-label="Fullscreen"><svg class="icon"><use href="#full"/></svg></button>
+    </div>
+  </nav>
+
+  <aside id="panel" aria-labelledby="panel-title" inert>
+    <header>
+      <h2 id="panel-title"></h2>
+      <button type="button" class="round" id="panel-close" aria-label="Close"><svg class="icon"><use href="#close"/></svg></button>
+    </header>
+    <div id="panel-body"></div>
+  </aside>
+
+  <div id="intro" hidden>
+    <div class="intro-frame"></div>
+    <p class="intro-name">EVERFRAME</p>
+    <p class="intro-line"></p>
+  </div>
+  <noscript>EVERFRAME needs JavaScript to run.</noscript>
+</body>
+</html>
